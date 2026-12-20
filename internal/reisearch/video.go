@@ -131,3 +131,43 @@ func (c *Client) DeleteVideoProject(ctx context.Context, token, projectID string
 	_, err := c.apiDo(ctx, token, http.MethodDelete, videoPath(projectID, ""), q, nil)
 	return err
 }
+
+// RestoreVideoVersion saves an earlier version again as the newest.
+func (c *Client) RestoreVideoVersion(ctx context.Context, token, projectID string, revision int64, baseRevision *int64) (VideoObject, error) {
+	body := map[string]any{}
+	if baseRevision != nil {
+		body["baseRevision"] = *baseRevision
+	}
+	raw, err := c.apiDo(ctx, token, http.MethodPost, videoPath(projectID, "/revisions/"+strconv.FormatInt(revision, 10)+"/restore"), url.Values{}, body)
+	if err != nil {
+		return nil, err
+	}
+	return videoObject(raw)
+}
+
+// ShareVideoProject shares a project with users, all with one role.
+func (c *Client) ShareVideoProject(ctx context.Context, token, projectID string, userIDs []string, role string) (VideoObject, error) {
+	raw, err := c.apiDo(ctx, token, http.MethodPost, videoPath(projectID, "/collaborators"), url.Values{}, map[string]any{"userIds": userIDs, "role": role})
+	if err != nil {
+		return nil, err
+	}
+	return videoObject(raw)
+}
+
+// UpdateVideoCollaborator changes someone's role.
+func (c *Client) UpdateVideoCollaborator(ctx context.Context, token, projectID, userID, role string) (VideoObject, error) {
+	raw, err := c.apiDo(ctx, token, http.MethodPatch, videoPath(projectID, "/collaborators/"+url.PathEscape(userID)), url.Values{}, map[string]string{"role": role})
+	if err != nil {
+		return nil, err
+	}
+	return videoObject(raw)
+}
+
+// RemoveVideoCollaborator removes someone, or the caller leaves.
+func (c *Client) RemoveVideoCollaborator(ctx context.Context, token, projectID, userID string) (VideoObject, error) {
+	raw, err := c.apiDo(ctx, token, http.MethodDelete, videoPath(projectID, "/collaborators/"+url.PathEscape(userID)), url.Values{}, nil)
+	if err != nil {
+		return nil, err
+	}
+	return videoObject(raw)
+}

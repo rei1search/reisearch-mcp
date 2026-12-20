@@ -1235,4 +1235,5 @@ func Register(server *mcp.Server, client *reisearch.Client) {
 	registerInvitationTools(server, h)
 	registerParcelTools(server, h)
 	registerVideoTools(server, h)
+	registerVideoShareTools(server, h)
 }
