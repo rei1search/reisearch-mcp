@@ -30,6 +30,13 @@ type CreatePropertyRequest struct {
 	ListingPrice      float64 `json:"listingPrice,omitempty"`
 	Lat               string  `json:"lat,omitempty"`
 	Long              string  `json:"long,omitempty"`
+	Bedrooms          string  `json:"bedrooms,omitempty"`
+	Bathrooms         string  `json:"bathrooms,omitempty"`
+	YearBuilt         string  `json:"yearBuilt,omitempty"`
+	PropertySize      int64   `json:"propertySize,omitempty"`
+	LotSize           int64   `json:"lotSize,omitempty"`
+
+	MultiFamily *MultiFamilyPatch `json:"multiFamily,omitempty"`
 }
 
 type Property struct {
@@ -45,6 +52,10 @@ type Property struct {
 	Location          string  `json:"location"`
 	CreatedAt         int64   `json:"createdAt"`
 	UserID            string  `json:"userID"`
+	Bedrooms          string  `json:"bedrooms"`
+	Bathrooms         string  `json:"bathrooms"`
+
+	MultiFamily map[string]any `json:"multiFamily,omitempty"`
 }
 
 type createPropertyResponse struct {
@@ -765,6 +776,9 @@ func (c *Client) RunComps(ctx context.Context, token string, req RunCompsRequest
 	// `details`, so map it to a clean status using the human-readable message.
 	if env.Error != nil && env.Error.Code == "PROPERTY_NOT_FOUND" {
 		return &RunCompsResult{Status: "property_not_found", Message: env.Error.Message}, nil
+	}
+	if env.Error != nil && env.Error.Code == "COMING_SOON" {
+		return &RunCompsResult{Status: "coming_soon", Message: env.Error.Message}, nil
 	}
 	// Nothing we recognize (e.g. 401 auth failure) — surface as an error.
 	return nil, fmt.Errorf("run comps failed: status %d, body %s", resp.StatusCode, respBody)

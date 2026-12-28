@@ -10,7 +10,8 @@ import (
 
 // Partial property update: PATCH /connect/v1/property/{propertyID}.
 // Nested objects merge field by field; lists replace the stored list whole;
-// null, "", [] and {} are rejected (values can't be cleared); the address,
+// null, "", [] and {} are rejected (values can't be cleared), except inside
+// multiFamily, see multi_family.go; the address,
 // images, tags, status and server-managed fields can't be sent. Optional
 // If-Match (the property's updatedAt) refuses the write with 412 if the
 // property changed since it was read. Uses apiDo from underwriting.go.
@@ -37,6 +38,7 @@ type PropertyPatch struct {
 	AdditionalInfo    *AdditionalInfoPatch  `json:"additionalInfo,omitempty"`
 	Occupancy         *OccupancyPatch       `json:"occupancy,omitempty"`
 	CustomRoomTypes   []CustomRoomTypePatch `json:"customRoomTypes,omitempty"`
+	MultiFamily       *MultiFamilyPatch     `json:"multiFamily,omitempty"`
 }
 
 type PropertyDetailsPatch struct {
@@ -120,7 +122,7 @@ func pruneEmptyObjects(m map[string]any) {
 var editablePropertyKeys = []string{
 	"propertyType", "bedrooms", "bathrooms", "yearBuilt", "propertySize", "lotSize",
 	"listingPrice", "dealType", "creativeStructure", "propertyDetails",
-	"additionalInfo", "occupancy", "customRoomTypes",
+	"additionalInfo", "occupancy", "customRoomTypes", "multiFamily",
 }
 
 // UpdatePropertyResult is the trimmed PATCH response.
